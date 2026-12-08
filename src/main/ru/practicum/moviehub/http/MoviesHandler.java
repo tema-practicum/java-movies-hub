@@ -17,15 +17,19 @@ import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 
-class MoviesHandler extends BaseHttpHandler {
-    private static final String MOVIES_PATH = "/movies";
+public class MoviesHandler extends BaseHttpHandler {
+    public static final String MOVIES_PATH = "/movies";
+    public static final String GET = "GET";
+    public static final String POST = "POST";
+    public static final String DELETE = "DELETE";
+
     private static final String MOVIE_PREFIX = MOVIES_PATH + "/";
     private static final int MIN_YEAR = 1888;
     private static final int MAX_TITLE_LENGTH = 100;
 
     private final MoviesStore storage;
 
-    MoviesHandler(MoviesStore storage) {
+    public MoviesHandler(MoviesStore storage) {
         this.storage = storage;
     }
 
@@ -46,16 +50,16 @@ class MoviesHandler extends BaseHttpHandler {
 
     private void handleCollection(HttpExchange exchange) throws IOException {
         switch (exchange.getRequestMethod()) {
-            case "GET" -> getMovies(exchange);
-            case "POST" -> addMovie(exchange);
-            default -> methodNotAllowed(exchange, "GET, POST");
+            case GET -> getMovies(exchange);
+            case POST -> addMovie(exchange);
+            default -> methodNotAllowed(exchange, GET + ", " + POST);
         }
     }
 
     private void handleMovie(HttpExchange exchange, String idText) throws IOException {
         String method = exchange.getRequestMethod();
-        if (!method.equals("GET") && !method.equals("DELETE")) {
-            methodNotAllowed(exchange, "GET, DELETE");
+        if (!method.equals(GET) && !method.equals(DELETE)) {
+            methodNotAllowed(exchange, GET + ", " + DELETE);
             return;
         }
 
@@ -67,7 +71,7 @@ class MoviesHandler extends BaseHttpHandler {
             return;
         }
 
-        if (method.equals("DELETE")) {
+        if (method.equals(DELETE)) {
             if (storage.delete(id)) {
                 sendNoContent(exchange);
             } else {
@@ -153,7 +157,7 @@ class MoviesHandler extends BaseHttpHandler {
         if (title.isBlank()) {
             details.add("название не должно быть пустым");
         } else if (title.codePointCount(0, title.length()) > MAX_TITLE_LENGTH) {
-            details.add("название должно содержать не более 100 символов");
+            details.add("название должно содержать не более " + MAX_TITLE_LENGTH + " символов");
         }
         return title;
     }

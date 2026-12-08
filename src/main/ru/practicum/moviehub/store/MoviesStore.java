@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class MoviesStore {
     private final Map<Integer, Movie> movies = new LinkedHashMap<>();
@@ -22,13 +23,9 @@ public class MoviesStore {
     }
 
     public List<Movie> findByYear(int year) {
-        List<Movie> result = new ArrayList<>();
-        for (Movie movie : movies.values()) {
-            if (movie.year() == year) {
-                result.add(movie);
-            }
-        }
-        return result;
+        return movies.values().stream()
+                .filter(movie -> movie.year() == year)
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     public Movie find(int id) {
